@@ -47,13 +47,12 @@ public class MonitorsController : ControllerBase
     public IActionResult Update(int id, UpdateMonitorRequest request)
     {
         var updatedMonitor = _monitorService.Update(id, request);
-        return updatedMonitor is null ? NoContent() : Ok(updatedMonitor);
+        return updatedMonitor is null ? NotFound() : Ok(updatedMonitor);
     }
 
     [HttpDelete("{id:int}")]
     public IActionResult Delete(int id)
     {
-        _monitorService.Delete(id);
         return _monitorService.Delete(id)
             ? NoContent()
             : NotFound();

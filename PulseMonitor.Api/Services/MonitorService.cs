@@ -56,6 +56,11 @@ public class MonitorService : IMonitorService
         lock (_sync)
         {
             var monitorIdx =  _monitors.FindIndex(m => m.Id == id);
+
+            if (monitorIdx == -1)
+            {
+                return null;
+            }
             
             var newMonitor = new WebsiteMonitor
             {
@@ -64,6 +69,7 @@ public class MonitorService : IMonitorService
                 Name = request.Name,
                 Url = request.Url,
                 IntervalSeconds = request.IntervalSeconds,
+                IsActive = request.IsActive,
             };
             
             _monitors[monitorIdx] = newMonitor;
