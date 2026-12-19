@@ -9,25 +9,23 @@ namespace PulseMonitor.Api.Controllers;
 [Route("monitors")]
 public class MonitorsController : ControllerBase
 {
-    private readonly List<WebsiteMonitor>  _monitors;
-    private readonly MonitorService _monitorService;
+    private readonly IMonitorService _monitorService;
 
-    public MonitorsController(List<WebsiteMonitor> monitors, MonitorService monitorService)
+    public MonitorsController(IMonitorService monitorService)
     {
-        _monitors = monitors;
         _monitorService = monitorService;
     }
 
     [HttpGet]
     public IActionResult GetAll()
     {
-        return Ok(_monitors);
+        return Ok(_monitorService.GetAll());
     }
  
     [HttpGet("{id:int}")]
     public IActionResult GetById(int id)
     {
-        var monitor = _monitors.Find(m => m.Id == id);
+        var monitor = _monitorService.GetById(id);
         if (monitor == null)
         {
             return NotFound("Такой мониторинг не найден");
@@ -38,35 +36,26 @@ public class MonitorsController : ControllerBase
     [HttpPost]
     public IActionResult Create(CreateMonitorRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            return BadRequest("Название обязательное!");
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Url))
-        {
-            return BadRequest("Ссылка обязательна!");
-        }
-
-        if (request.IntervalSeconds < 10 || request.IntervalSeconds > 3600)
-        {
-            return BadRequest();
-        }
-    
-        if (!Uri.TryCreate(request.Url, UriKind.Absolute, out var uri))
-        {
-            return BadRequest("Некорректный URL");
-        }
-
-        if (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
-        {
-            return BadRequest("Поддерживаются только HTTP и HTTPS");
-        }
-        
         var newMonitor = _monitorService.Create(request);
         return CreatedAtAction(
             nameof(GetById), 
             new { id = newMonitor.Id }, 
             newMonitor);
+    }
+
+    [HttpPut("{id:int}")]
+    public IActionResult Update(int id, UpdateMonitorRequest request)
+    {
+        var updatedMonitor = _monitorService.Update(id, request);
+        return updatedMonitor is null ? NoContent() : Ok(updatedMonitor);
+    }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        _monitorService.Delete(id);
+        return _monitorService.Delete(id)
+            ? NoContent()
+            : NotFound();
     }
 }

@@ -1,8 +1,6 @@
 namespace PulseMonitor.Api.Contracts.Requests;
 
-public class CreateMonitorRequest
+public class CreateMonitorRequest : MonitorRequest
 {
-    public required string Name { get; set; }
-    public required string Url { get;  set; }
-    public int IntervalSeconds { get; set; } = 60;
+    public override int IntervalSeconds { get; set; } = 60;
 }

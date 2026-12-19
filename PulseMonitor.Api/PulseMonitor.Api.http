@@ -1,15 +1,72 @@
+@host = http://localhost:5291
+
+### Проверка работоспособности
+GET {{host}}/health
+
+### Информация о приложении
+GET {{host}}/health/info
+
 ### Получить все мониторы
-GET http://localhost:5291/monitors
+GET {{host}}/monitors
 
 ### Получить монитор по ID
-GET http://localhost:5291/monitors/1
+GET {{host}}/monitors/1
+
+### Получить несуществующий монитор
+GET {{host}}/monitors/999
 
 ### Создать монитор
-POST http://localhost:5291/monitors
+POST {{host}}/monitors
 Content-Type: application/json
 
 {
   "name": "Yandex",
   "url": "https://yandex.ru",
   "intervalSeconds": 120
+}
+
+### Обновить монитор
+PUT {{host}}/monitors/1
+Content-Type: application/json
+
+{
+  "name": "Google Updated",
+  "url": "https://google.com",
+  "intervalSeconds": 300,
+  "isActive": false
+}
+
+### Удалить монитор
+DELETE {{host}}/monitors/1
+
+### Проверка валидации POST
+POST {{host}}/monitors
+Content-Type: application/json
+
+{
+  "name": "",
+  "url": "ftp://google.com",
+  "intervalSeconds": 5
+}
+
+### Проверка валидации PUT
+PUT {{host}}/monitors/2
+Content-Type: application/json
+
+{
+  "name": "",
+  "url": "invalid-url",
+  "intervalSeconds": -1,
+  "isActive": true
+}
+
+### Обновление несуществующего монитора
+PUT {{host}}/monitors/999
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "url": "https://example.com",
+  "intervalSeconds": 60,
+  "isActive": true
 }

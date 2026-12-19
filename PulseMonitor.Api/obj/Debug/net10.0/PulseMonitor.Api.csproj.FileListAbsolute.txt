@@ -26,3 +26,4 @@
 /Users/karen.a/core/web-projects/С#/PulseMonitor/PulseMonitor.Api/obj/Debug/net10.0/PulseMonitor.Api.pdb
 /Users/karen.a/core/web-projects/С#/PulseMonitor/PulseMonitor.Api/obj/Debug/net10.0/PulseMonitor.Api.genruntimeconfig.cache
 /Users/karen.a/core/web-projects/С#/PulseMonitor/PulseMonitor.Api/obj/Debug/net10.0/ref/PulseMonitor.Api.dll
+/Users/karen.a/core/web-projects/С#/PulseMonitor/PulseMonitor.Api/obj/Debug/net10.0/PulseMonitor.Api.sourcelink.json

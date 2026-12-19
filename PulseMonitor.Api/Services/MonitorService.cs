@@ -3,10 +3,11 @@ using PulseMonitor.Api.Models;
 
 namespace PulseMonitor.Api.Services;
 
-public class MonitorService
+public class MonitorService : IMonitorService
 {
     private readonly List<WebsiteMonitor> _monitors;
     private int _nextId;
+    private readonly object _sync = new();
 
     public MonitorService(List<WebsiteMonitor> monitors)
     {
@@ -18,16 +19,64 @@ public class MonitorService
 
     public WebsiteMonitor Create(CreateMonitorRequest request)
     {
-        var newMonitor = new WebsiteMonitor
+        lock (_sync)
         {
-            Name = request.Name,
-            Url = request.Url,
-            IntervalSeconds = request.IntervalSeconds,
-            Id = _nextId++,
-        };
-        
-        _monitors.Add(newMonitor);
+            var newMonitor = new WebsiteMonitor
+            {
+                Name = request.Name,
+                Url = request.Url,
+                IntervalSeconds = request.IntervalSeconds,
+                Id = _nextId++,
+            };
+            
+            _monitors.Add(newMonitor);
 
-        return newMonitor;
+            return newMonitor;
+        }
+    }
+
+    public WebsiteMonitor[] GetAll()
+    {
+        lock (_sync)
+        {
+            return _monitors.ToArray();
+        }
+    }
+
+    public WebsiteMonitor? GetById(int id)
+    {
+        lock (_sync)
+        {
+            return _monitors.Find(m => m.Id == id);
+        }
+    }
+
+    public WebsiteMonitor? Update(int id, UpdateMonitorRequest request)
+    {
+        lock (_sync)
+        {
+            var monitorIdx =  _monitors.FindIndex(m => m.Id == id);
+            
+            var newMonitor = new WebsiteMonitor
+            {
+                Id = _monitors[monitorIdx].Id,
+                CreatedAt = _monitors[monitorIdx].CreatedAt,
+                Name = request.Name,
+                Url = request.Url,
+                IntervalSeconds = request.IntervalSeconds,
+            };
+            
+            _monitors[monitorIdx] = newMonitor;
+            return newMonitor;
+        }
+    }
+
+    public bool Delete(int id)
+    {
+        lock (_sync)
+        {
+            var monitor = _monitors.Find(m => m.Id == id);
+            return monitor is not null && _monitors.Remove(monitor);
+        }
     }
 }

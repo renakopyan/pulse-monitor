@@ -32,7 +32,7 @@ monitors.Add(github);
 monitors.Add(ati);
 
 builder.Services.AddSingleton(monitors);
-builder.Services.AddSingleton<MonitorService>();
+builder.Services.AddSingleton<IMonitorService, MonitorService>();
 
 var app = builder.Build();
 
