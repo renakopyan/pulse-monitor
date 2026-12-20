@@ -1,16 +1,20 @@
+using Microsoft.EntityFrameworkCore;
 using PulseMonitor.Api.Contracts.Requests;
+using PulseMonitor.Api.Data;
 using PulseMonitor.Api.Models;
 
 namespace PulseMonitor.Api.Services;
 
 public class MonitorService : IMonitorService
 {
+    private readonly AppDbContext _appDbContext;
     private readonly List<WebsiteMonitor> _monitors;
     private int _nextId;
     private readonly object _sync = new();
 
-    public MonitorService(List<WebsiteMonitor> monitors)
+    public MonitorService(List<WebsiteMonitor> monitors,  AppDbContext appDbContext)
     {
+        _appDbContext = appDbContext;
         _monitors = monitors;
         _nextId = monitors.Count == 0
             ? 1
@@ -35,12 +39,12 @@ public class MonitorService : IMonitorService
         }
     }
 
-    public WebsiteMonitor[] GetAll()
+    public async Task<WebsiteMonitor?[]> GetAllAsync(CancellationToken ct)
     {
-        lock (_sync)
-        {
-            return _monitors.ToArray();
-        }
+        return await _appDbContext.Monitors
+            .AsNoTracking()
+            .OrderBy(m => m.Id)
+            .ToArrayAsync(ct);
     }
 
     public WebsiteMonitor? GetById(int id)

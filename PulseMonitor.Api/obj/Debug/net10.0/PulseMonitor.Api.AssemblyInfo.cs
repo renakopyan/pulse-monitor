@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("9251ea60-fd0e-42b3-8e78-32a9a41bc681")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("PulseMonitor.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b02abee37db1ac6304e39d95ab8d45899bdbd10d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8a174c46bd6c745f56c45e2ad123edef8f168d12")]
 [assembly: System.Reflection.AssemblyProductAttribute("PulseMonitor.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PulseMonitor.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

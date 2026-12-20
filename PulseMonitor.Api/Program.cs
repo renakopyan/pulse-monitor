@@ -1,8 +1,18 @@
 using PulseMonitor.Api.Models;
 using PulseMonitor.Api.Services;
+using Microsoft.EntityFrameworkCore;
+using PulseMonitor.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
+
+var connectionString = builder.Configuration
+    .GetConnectionString("PulseMonitor")
+    ?? throw new InvalidOperationException(
+    "Не задана строка подключения PulseMonitor"
+);
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
 var monitors = new List<WebsiteMonitor>();
 
@@ -32,9 +42,22 @@ monitors.Add(github);
 monitors.Add(ati);
 
 builder.Services.AddSingleton(monitors);
-builder.Services.AddSingleton<IMonitorService, MonitorService>();
+builder.Services.AddScoped<IMonitorService, MonitorService>();
 
 var app = builder.Build();
 
 app.MapControllers();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapGet("/dev/monitors", async (
+            AppDbContext db,
+            CancellationToken ct) =>
+        await db.Monitors
+            .AsNoTracking()
+            .OrderBy(m => m.Id)
+            .Where(m => m.IsActive)
+            .ToArrayAsync(ct));
+}
+
 app.Run();

@@ -17,9 +17,10 @@ public class MonitorsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public async Task<IActionResult> GetAll(CancellationToken ct)
     {
-        return Ok(_monitorService.GetAll());
+        var monitors = await _monitorService.GetAllAsync(ct);
+        return Ok(monitors);
     }
  
     [HttpGet("{id:int}")]

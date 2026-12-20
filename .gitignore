@@ -5,6 +5,7 @@
 
 bin/
 obj/
+.idea/
 .DS_Store
 AGENTS.md
 
