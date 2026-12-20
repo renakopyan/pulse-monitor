@@ -22,11 +22,11 @@ public class MonitorsController : ControllerBase
         var monitors = await _monitorService.GetAllAsync(ct);
         return Ok(monitors);
     }
- 
+
     [HttpGet("{id:int}")]
-    public IActionResult GetById(int id)
+    public async Task<IActionResult> GetById(int id, CancellationToken ct)
     {
-        var monitor = _monitorService.GetById(id);
+        var monitor = await _monitorService.GetByIdAsync(id, ct);
         if (monitor == null)
         {
             return NotFound("Такой мониторинг не найден");
@@ -35,9 +35,9 @@ public class MonitorsController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Create(CreateMonitorRequest request)
+    public async Task<IActionResult> Create(CreateMonitorRequest request, CancellationToken ct)
     {
-        var newMonitor = _monitorService.Create(request);
+        var newMonitor = await _monitorService.CreateAsync(request, ct);
         return CreatedAtAction(
             nameof(GetById), 
             new { id = newMonitor.Id }, 
@@ -45,16 +45,16 @@ public class MonitorsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    public IActionResult Update(int id, UpdateMonitorRequest request)
+    public async Task<IActionResult> Update(int id, UpdateMonitorRequest request,  CancellationToken ct)
     {
-        var updatedMonitor = _monitorService.Update(id, request);
+        var updatedMonitor = await _monitorService.UpdateAsync(id, request, ct);
         return updatedMonitor is null ? NotFound() : Ok(updatedMonitor);
     }
 
     [HttpDelete("{id:int}")]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        return _monitorService.Delete(id)
+        return await _monitorService.DeleteAsync(id, ct)
             ? NoContent()
             : NotFound();
     }

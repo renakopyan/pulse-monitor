@@ -6,8 +6,8 @@ namespace PulseMonitor.Api.Services;
 public interface IMonitorService
 {
     Task<WebsiteMonitor[]> GetAllAsync(CancellationToken ct);
-    WebsiteMonitor? GetById(int id);
-    WebsiteMonitor Create(CreateMonitorRequest request);
-    WebsiteMonitor? Update(int id, UpdateMonitorRequest request);
-    bool Delete(int id);
+    Task<WebsiteMonitor?> GetByIdAsync(int id, CancellationToken ct);
+    Task<WebsiteMonitor> CreateAsync(CreateMonitorRequest request, CancellationToken ct);
+    Task<WebsiteMonitor?> UpdateAsync(int id, UpdateMonitorRequest request, CancellationToken ct);
+    Task<bool> DeleteAsync(int id, CancellationToken ct);
 }

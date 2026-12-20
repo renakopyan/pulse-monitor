@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PulseMonitor.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8a174c46bd6c745f56c45e2ad123edef8f168d12")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+955d40d7cf33f04f4913aaf342308af4a70f4937")]
 [assembly: System.Reflection.AssemblyProductAttribute("PulseMonitor.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PulseMonitor.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
