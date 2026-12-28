@@ -4,16 +4,44 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using PulseMonitor.Api.Contracts.Requests;
 using PulseMonitor.Api.Controllers;
 using PulseMonitor.Api.Models;
+using Microsoft.EntityFrameworkCore;
+using PulseMonitor.Tests.Infrastructure;
 
 namespace PulseMonitor.Tests.Controllers;
 
-public class MonitorsControllerTests
+public class MonitorsControllerTests(PostgresFixture fixture)
+    : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
+    public async Task InitializeAsync()
+    {
+        await using var db = fixture.CreateDbContext();
+
+        await db.Monitors.ExecuteDeleteAsync();
+    }
+    
+    private async Task<WebsiteMonitor> SeedMonitorAsync(string name)
+    {
+        await using var db = fixture.CreateDbContext();
+
+        var monitor = new WebsiteMonitor
+        {
+            Name = name,
+            Url = $"https://example.com/{name}"
+        };
+
+        db.Monitors.Add(monitor);
+        await db.SaveChangesAsync();
+
+        return monitor;
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+    
     [Fact]
     public async Task Create_FtpUrl_ReturnsBadRequest()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
         var request = new
@@ -36,27 +64,32 @@ public class MonitorsControllerTests
     public async Task GetById_ExistingId_ReturnsMonitor()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
+        var existing = await SeedMonitorAsync("Google");
+
         // Act
-        var response = await client.GetAsync("/monitors/1");
+        var response = await client.GetAsync(
+            $"/monitors/{existing.Id}"
+        );
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var monitor = await response.Content
             .ReadFromJsonAsync<WebsiteMonitor>();
 
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(monitor);
-        Assert.Equal(1, monitor.Id);
-        Assert.Equal("Google", monitor.Name);
+        Assert.Equal(existing.Id, monitor.Id);
+        Assert.Equal(existing.Name, monitor.Name);
     }
     
     [Fact]
     public async Task Create_ValidRequest_ReturnsCreatedMonitor()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
         var request = new CreateMonitorRequest
@@ -94,7 +127,7 @@ public class MonitorsControllerTests
         HttpStatusCode expectedStatus)
     {
         // Arrange
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
         var request = new
@@ -116,8 +149,12 @@ public class MonitorsControllerTests
     [Fact]
     public async Task GetAll_ReturnsThreeMonitors()
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
+        
+        await SeedMonitorAsync("Google");
+        await SeedMonitorAsync("Yandex");
+        await SeedMonitorAsync("Bing");
         
         var response = await client.GetAsync("/monitors");
         var monitors = await response.Content
@@ -130,17 +167,17 @@ public class MonitorsControllerTests
     [Fact]
     public async Task GetById_UnknownId_ReturnsNotFound()
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
         
-        var response = await client.GetAsync("/monitors/unknown-id");
+        var response = await client.GetAsync("/monitors/42");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
     public async Task Create_EmptyName_ReturnsBadRequest()
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
         var request = new
@@ -159,7 +196,7 @@ public class MonitorsControllerTests
     [InlineData("  ", HttpStatusCode.BadRequest)]
     public async Task Create_InvalidUrl_ReturnsBadRequest(string url, HttpStatusCode expectedStatus)
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
         var request = new
@@ -176,7 +213,7 @@ public class MonitorsControllerTests
     [Fact]
     public async Task Create_WithoutInterval_UsesDefaultValue()
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
         var request = new
@@ -198,8 +235,10 @@ public class MonitorsControllerTests
     [Fact]
     public async Task Update_ValidRequest_UpdatesMonitor()
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
+        
+        var existing = await SeedMonitorAsync("Google");
 
         WebsiteMonitor request = new WebsiteMonitor
         {
@@ -210,7 +249,7 @@ public class MonitorsControllerTests
         };
 
         var response = await client.PutAsJsonAsync(
-            "/monitors/1", request
+            $"/monitors/{existing.Id}", request
         );
         
         var monitor = await response.Content
@@ -218,16 +257,16 @@ public class MonitorsControllerTests
         
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(monitor);
-        Assert.Equal(1, monitor.Id);
+        Assert.Equal(existing.Id, monitor.Id);
         Assert.Equal("Yandex", monitor.Name);
-        Assert.Equal(120, monitor.IntervalSeconds);
+        Assert.Equal(existing.IntervalSeconds, monitor.IntervalSeconds);
         Assert.True(monitor.IsActive);
     }
 
     [Fact]
     public async Task Update_UnknownId_ReturnsNotFound()
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
 
         var request = new UpdateMonitorRequest
@@ -238,7 +277,7 @@ public class MonitorsControllerTests
             IsActive = true,
         };
         
-        var response = await client.PutAsJsonAsync("/monitors/unknown-id", request);
+        var response = await client.PutAsJsonAsync("/monitors/42", request);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.NotNull(response);
     }
@@ -246,10 +285,12 @@ public class MonitorsControllerTests
     [Fact]
     public async Task Delete_ExistingId_ReturnsNoContent()
     {
-        using var factory = new WebApplicationFactory<MonitorsController>();
+        using var factory = new TestApiFactory(fixture);
         using var client = factory.CreateClient();
-
-        var response = await client.DeleteAsync("/monitors/1");
+        
+        var existing = await SeedMonitorAsync("Google");
+        
+        var response = await client.DeleteAsync($"/monitors/{existing.Id}");
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.NotNull(response);
         Assert.True(response.IsSuccessStatusCode);
