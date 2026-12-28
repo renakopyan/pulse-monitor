@@ -65,17 +65,11 @@ public class MonitorService : IMonitorService
 
     public async Task<bool> DeleteAsync(int id, CancellationToken ct)
     {
-        var monitor = await _appDbContext.Monitors
-            .FirstOrDefaultAsync(m => m.Id == id, ct);
+        var deletedCount = await _appDbContext.Monitors
+                .Where(m => m.Id == id)
+                .ExecuteDeleteAsync(ct);
+        
+            return deletedCount == 1;
 
-        if (monitor is null)
-        {
-            return false;
-        }
-        
-        _appDbContext.Monitors.Remove(monitor);
-        await _appDbContext.SaveChangesAsync(ct);
-        
-        return true;
     }
 }

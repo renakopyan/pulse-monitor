@@ -12,7 +12,41 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         var monitor = modelBuilder.Entity<WebsiteMonitor>();
         
-        monitor.ToTable("monitors", "public");
+        monitor.ToTable("monitors", "public", t =>
+        {
+            t.HasCheckConstraint(
+                "monitors_name_check", "btrim(name) <> ''");
+
+            t.HasCheckConstraint(
+                "monitors_url_check", "btrim(url) <> ''");
+
+            t.HasCheckConstraint(
+                "monitors_interval_seconds_check",
+                "interval_seconds BETWEEN 10 AND 3600");
+        });
+
+        monitor.HasKey(m => m.Id)
+            .HasName("monitors_pkey");
+
+        monitor.Property(m => m.Id)
+            .UseIdentityAlwaysColumn();
+
+        monitor.Property(m => m.IntervalSeconds)
+            .HasDefaultValue(60);
+
+        monitor.Property(m => m.IsActive)
+            .HasDefaultValue(true);
+
+        monitor.Property(m => m.CreatedAt)
+            .HasDefaultValueSql("now()");
+        
+        monitor.Property(m => m.TimeoutSeconds)
+            .HasColumnName("timeout_seconds")
+            .HasDefaultValue(10);
+
+        monitor.Property(m => m.RetryCount)
+            .HasColumnName("retry_count")
+            .HasDefaultValue(3);
         
         monitor.Property(m => m.Id).HasColumnName("id");
         monitor.Property(m => m.Name).HasColumnName("name");

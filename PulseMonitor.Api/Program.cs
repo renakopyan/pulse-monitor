@@ -1,4 +1,3 @@
-using PulseMonitor.Api.Models;
 using PulseMonitor.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using PulseMonitor.Api.Data;
